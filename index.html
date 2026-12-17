@@ -1098,7 +1098,7 @@
       </div>
       <div class="term-in-row">
         <span class="t-cmd">&gt;</span>
-        <input class="term-in" id="term-in" type="text" placeholder="help" autocomplete="off" spellcheck="false">
+        <input class="term-in" id="term-in" aria-label="Terminal command" type="text" placeholder="help" autocomplete="off" spellcheck="false">
       </div>
     </div>
   </div>
@@ -2111,14 +2111,22 @@
   const termModal = document.getElementById('term-modal');
   const termLog = document.getElementById('term-log');
   const termIn = document.getElementById('term-in');
-  document.getElementById('btn-term').addEventListener('click', () => {
+  let terminalOpener;
+  function openTerminal() {
+    terminalOpener = document.activeElement;
     termModal.classList.add('open');
-    setTimeout(() => termIn.focus(), 50);
-  });
-  document.getElementById('close-term').addEventListener('click', () => termModal.classList.remove('open'));
-  function logTerm(html) {
+    termIn.focus();
+  }
+  function closeTerminal() {
+    termModal.classList.remove('open');
+    terminalOpener?.focus();
+  }
+  document.getElementById('btn-term').addEventListener('click', openTerminal);
+  document.getElementById('close-term').addEventListener('click', closeTerminal);
+  function logTerm(text, className = '') {
     const d = document.createElement('div');
-    d.innerHTML = html;
+    d.className = className;
+    d.textContent = text;
     termLog.appendChild(d);
     termLog.scrollTop = termLog.scrollHeight;
   }
@@ -2128,30 +2136,37 @@
     const cmd = raw.toLowerCase();
     termIn.value = '';
     if (!cmd) return;
-    logTerm(`<span class="t-cmd">&gt; ${raw}</span>`);
-    if (cmd === 'help') logTerm(`<span class="t-muted">Commands: dossier, projects, skills, journey, certs, github, clear</span>`);
-    else if (cmd === 'dossier') { termModal.classList.remove('open'); openBook('dossier'); }
+    logTerm('> ' + raw, 't-cmd');
+    if (cmd === 'help') logTerm('Commands: dossier, projects, skills, journey, certs, github, clear', 't-muted');
+    else if (cmd === 'dossier') { closeTerminal(); openBook('dossier'); }
     else if (cmd === 'projects') ITEMS.forEach((it, i) => logTerm(`[${i}] ${it.t} (${it.y}) — ${it.short}`));
     else if (cmd === 'skills') logTerm(`Python, Java, C, JS/TS, SQL · React, Next.js, Node, Scikit-learn, XGBoost, PyTorch · PostgreSQL, Redis, Supabase`);
     else if (cmd === 'journey') logTerm(`2024–2028: B.Tech CSE, Amrita Vishwa Vidyapeetham (CGPA 7.7/10) · MSME Top 40`);
     else if (cmd === 'certs') logTerm(`Stanford & DeepLearning.AI: Supervised ML, Advanced Learning Algorithms, Unsupervised/RL (2025)`);
     else if (cmd === 'github') logTerm(`https://github.com/vignesh28102006`);
-    else if (cmd === 'clear') termLog.innerHTML = '';
-    else logTerm(`<span class="t-muted">Unknown command '${raw}'. Type 'help'.</span>`);
+    else if (cmd === 'clear') termLog.replaceChildren();
+    else logTerm(`Unknown command '${raw}'. Type 'help'.`, 't-muted');
   });
 
   addEventListener('keydown', e => {
     if (e.key === '`') {
       e.preventDefault();
-      termModal.classList.toggle('open');
-      if (termModal.classList.contains('open')) setTimeout(() => termIn.focus(), 50);
+      if (termModal.classList.contains('open')) closeTerminal();
+      else if (!isOpen) openTerminal();
       return;
     }
     if (e.key === 'Escape') {
-      if (termModal.classList.contains('open')) return termModal.classList.remove('open');
+      if (termModal.classList.contains('open')) return closeTerminal();
       if (isOpen) return closeBook();
     }
-    if (termModal.classList.contains('open')) return;
+    if (termModal.classList.contains('open')) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const close = document.getElementById('close-term');
+        (document.activeElement === termIn ? close : termIn).focus();
+      }
+      return;
+    }
     if (isOpen) {
       if (e.key === 'ArrowLeft') turnTo(spreadIdx - 1);
       else if (e.key === 'ArrowRight') turnTo(spreadIdx + 1);
