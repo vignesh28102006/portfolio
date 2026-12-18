@@ -201,6 +201,18 @@
   }
 
   /* Printed project title overlays using real Higgsfield paper texture patches + ink-distress filter */
+  .spine-illustration {
+    position: absolute;
+    inset: 2% 1% auto;
+    height: 26%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+      linear-gradient(180deg, transparent, #000 12%, #000 89%, transparent);
+    mask-composite: intersect;
+  }
+
   .sp-plate {
     position: absolute;
     left: 5%; right: 5%;
@@ -242,6 +254,18 @@
     opacity: .72;
     filter: url(#vintage-ink);
   }
+  .cover-illustration {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    clip-path: polygon(0 0, 100% 0, 100% 89%, 58% 89%, 58% 100%, 0 100%);
+    mask-image:
+      linear-gradient(90deg, transparent 2%, #000 7%, #000 93%, transparent 98%),
+      linear-gradient(180deg, transparent 31%, #000 35%, #000 91%, transparent 96%);
+    mask-composite: intersect;
+  }
+
   .cv-plate {
     position: absolute;
     left: 4%; right: 4%;
@@ -1094,7 +1118,7 @@
         <button class="lbl box" id="close-term">CLOSE</button>
       </div>
       <div class="term-log" id="term-log">
-        <div class="t-muted">Type 'help' for commands: dossier, projects, skills, journey, certs, github, clear</div>
+        <div class="t-muted">Type 'help' for commands: dossier, projects, skills, journey, profiles, certs, github, clear</div>
       </div>
       <div class="term-in-row">
         <span class="t-cmd">&gt;</span>
@@ -1106,6 +1130,8 @@
 <script>
 (() => {
   const SHEET = {
+    spineIllustrations: ['./spine-illustrations.webp', 1915, 821],
+    illustrations: ['./project-illustrations.webp', 1084, 1451],
     covers: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120421_27dc164d-35e0-470c-9e1f-55d50cd9acbc.png&w=1744&q=85', 1744, 2336],
     spines: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120426_c4b331d2-1c97-49a0-a80b-b9a4e30d89d1.png&w=2688&q=85', 2688, 1152],
     fix: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120816_168fa81d-5a1c-4c60-89ef-d7cd8a9ce846.png&w=1520&q=85', 1520, 2688]
@@ -1124,6 +1150,36 @@
     'spine-alibi': ['spines', 1980, 56, 200, 1008], 'cover-alibi': ['covers', 464, 1572, 384, 672],
     'spine-witness': ['spines', 2212, 56, 200, 1008], 'cover-witness': ['covers', 900, 1572, 380, 672],
     'spine-bakery': ['fix', 884, 40, 340, 2548], 'cover-bakery': ['covers', 1336, 1572, 376, 672]
+  };
+
+  const ILLUSTRATION_CROP = {
+    key: ['illustrations', 25, 39, 228, 414],
+    bells: ['illustrations', 287, 38, 239, 415],
+    platform: ['illustrations', 560, 38, 235, 414],
+    stair: ['illustrations', 831, 39, 231, 414],
+    phone: ['illustrations', 25, 505, 228, 418],
+    train: ['illustrations', 288, 505, 238, 418],
+    lamp: ['illustrations', 559, 504, 236, 418],
+    coat: ['illustrations', 832, 505, 230, 418],
+    ferry: ['illustrations', 25, 975, 230, 420],
+    alibi: ['illustrations', 288, 977, 238, 417],
+    witness: ['illustrations', 558, 976, 237, 419],
+    bakery: ['illustrations', 830, 975, 232, 420]
+  };
+
+  const SPINE_ILLUSTRATION_CROP = {
+    key: ['spineIllustrations', 43, 54, 118, 191],
+    bells: ['spineIllustrations', 191, 54, 119, 184],
+    platform: ['spineIllustrations', 340, 54, 115, 199],
+    stair: ['spineIllustrations', 490, 56, 115, 187],
+    phone: ['spineIllustrations', 635, 52, 118, 194],
+    train: ['spineIllustrations', 783, 53, 120, 178],
+    lamp: ['spineIllustrations', 943, 53, 121, 194],
+    coat: ['spineIllustrations', 1100, 53, 123, 193],
+    ferry: ['spineIllustrations', 1258, 54, 126, 204],
+    alibi: ['spineIllustrations', 1417, 55, 129, 197],
+    witness: ['spineIllustrations', 1583, 55, 130, 189],
+    bakery: ['spineIllustrations', 1751, 53, 121, 181]
   };
 
   Object.values(SHEET).forEach(([url]) => { const img = new Image(); img.src = url; });
@@ -1329,6 +1385,21 @@
   }
   function applyCrop(el, key) { applyRawCrop(el, CROP[key]); }
 
+  function setCoverIllustration(cover, projectId) {
+    let layer = cover.querySelector('.cover-illustration');
+    if (!projectId) {
+      layer?.remove();
+      return;
+    }
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'cover-illustration';
+      layer.setAttribute('aria-hidden', 'true');
+      cover.prepend(layer);
+    }
+    applyRawCrop(layer, ILLUSTRATION_CROP[projectId]);
+  }
+
   const tapes = [];
   for (let v = 0; v < TOTAL; v++) {
     const item = ITEMS[v % N];
@@ -1340,7 +1411,8 @@
     const sp = document.createElement('div');
     sp.className = 'face sp';
     applyCrop(sp, `spine-${item.id}`);
-    sp.innerHTML = `<div class="sp-plate"><span class="sp-title-txt">${item.t}</span><span class="sp-author-txt">VIGNESH</span></div>`;
+    sp.innerHTML = `<div class="spine-illustration" aria-hidden="true"></div><div class="sp-plate"><span class="sp-title-txt">${item.t}</span><span class="sp-author-txt">VIGNESH</span></div>`;
+    applyRawCrop(sp.querySelector('.spine-illustration'), SPINE_ILLUSTRATION_CROP[item.id]);
     applyRawCrop(sp.querySelector('.sp-plate'), item.pal.patch);
 
     const cv = document.createElement('div');
@@ -1349,6 +1421,7 @@
     const compact = item.t.length > 14 ? ' compact' : '';
     cv.innerHTML = `<div class="cv-plate"><span class="cv-kicker">A VASALA VIGNESH PROJECT</span><span class="cv-title-txt${compact}">${item.t}</span></div>`;
     applyRawCrop(cv.querySelector('.cv-plate'), item.pal.patch);
+    setCoverIllustration(cv, item.id);
 
     el.append(sp, cv);
     stage.appendChild(el);
@@ -1592,7 +1665,8 @@
           <button class="pg-index-row" data-jump="3"><span>03 · Academic Command &amp; PulseSentry</span><span>p. 7–8</span></button>
           <button class="pg-index-row" data-jump="4"><span>04 · CardioSense &amp; C2PA Deepfake</span><span>p. 9–10</span></button>
           <button class="pg-index-row" data-jump="5"><span>05 · Achievements &amp; Certifications</span><span>p. 11–12</span></button>
-          <button class="pg-index-row" data-jump="6"><span>06 · Contact &amp; Links</span><span>p. 13–14</span></button>
+          <button class="pg-index-row" data-jump="6"><span>06 · My Journey</span><span>p. 13–14</span></button>
+          <button class="pg-index-row" data-jump="7"><span>07 · Profiles &amp; Contact</span><span>p. 15–16</span></button>
         `
       },
       {
@@ -1700,7 +1774,26 @@
         `
       },
       {
-        label: 'Contact',
+        label: 'Journey',
+        left: `
+          <div class="pg-head"><span>MY JOURNEY</span><span>2024–2025</span></div>
+          <h2 class="pg-h2">How I Started</h2>
+          <span class="pg-h3">2024 · COMPUTER SCIENCE</span>
+          <p class="pg-p">I began my B.Tech in Computer Science and Engineering at Amrita Vishwa Vidyapeetham in Coimbatore.</p>
+          <span class="pg-h3">2025 · APPLIED MACHINE LEARNING</span>
+          <p class="pg-p">I completed machine learning courses from Stanford and DeepLearning.AI. For CardioSense, I compared classification models and built a Streamlit interface. With SciVerify, I explored how retrieval can support scientific claim verification.</p>
+        `,
+        right: `
+          <div class="pg-head"><span>MY JOURNEY</span><span>2026</span></div>
+          <h2 class="pg-h2">Building Systems</h2>
+          <p class="pg-p">With Academic Command, I worked on collecting academic updates and turning them into reminders. With PulseSentry, I explored how to buffer simulated patient telemetry locally and sync it after a connection drops.</p>
+          <span class="pg-h3">RECOGNITION</span>
+          <p class="pg-p">Selected among the Top 40 at Amrita’s campus MSME innovation initiative.</p>
+          <button class="pg-btn" data-jump="2">EXPLORE PROJECTS &rarr;</button>
+        `
+      },
+      {
+        label: 'Profiles',
         left: `
           <div class="pg-head"><span>COLOPHON</span><span>CONTACT</span></div>
           <div class="pg-ornament">&#10086;</div>
@@ -1710,10 +1803,10 @@
         `,
         right: `
           <div class="pg-head"><span>LINKS</span><span>VASALA VIGNESH</span></div>
-          <span class="pg-h3">PROFILES</span>
+          <h2 class="pg-h2">Find Me Online</h2>
           <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">
-            <a class="pg-btn" href="https://github.com/vignesh28102006" target="_blank" rel="noopener">GITHUB.COM/VIGNESH28102006 &nearr;</a>
-            <a class="pg-btn" href="mailto:vigneshvasala2810@gmail.com">EMAIL ME &nearr;</a>
+            <a class="pg-btn" href="https://github.com/vignesh28102006" target="_blank" rel="noopener">GITHUB &nearr;</a>
+            <a class="pg-btn" href="mailto:vigneshvasala2810@gmail.com">SEND AN EMAIL &nearr;</a>
             <button class="pg-btn" id="ref-close-btn">RETURN TO BOOKSHELF</button>
           </div>
         `
@@ -1963,6 +2056,7 @@
     const bookCvKicker = document.getElementById('book-cv-kicker');
     const bookCvTitle = document.getElementById('book-cv-title');
 
+    setCoverIllustration(coverOuter, mode === 'project' ? item.id : null);
     if (mode === 'dossier') {
       applyCrop(coverOuter, 'cover-lamp');
       applyRawCrop(bookCvPlate, PAL.black.patch);
@@ -1996,12 +2090,16 @@
     renderSpread(0);
   }
 
-  function openBook(mode = 'project') {
+  function openBook(mode = 'project', chapter) {
     if (isOpen || isClosing) return;
     isOpen = true;
     T = Math.round(T);
     s = T;
     loadBookContent(mode);
+    if (chapter) {
+      const index = currentSpreads.findIndex(spread => spread.label === chapter);
+      if (index !== -1) renderSpread(index);
+    }
 
     const rect = activeEl ? activeEl.getBoundingClientRect() : { left: W/2 - d/2, top: VH/2 - H/2, width: d, height: H };
     const bookW = book3d.offsetWidth || Math.min(VH * 0.76, 680) * 1.12;
@@ -2137,11 +2235,14 @@
     termIn.value = '';
     if (!cmd) return;
     logTerm('> ' + raw, 't-cmd');
-    if (cmd === 'help') logTerm('Commands: dossier, projects, skills, journey, certs, github, clear', 't-muted');
+    if (cmd === 'help') logTerm('Commands: dossier, projects, skills, journey, profiles, certs, github, clear', 't-muted');
     else if (cmd === 'dossier') { closeTerminal(); openBook('dossier'); }
     else if (cmd === 'projects') ITEMS.forEach((it, i) => logTerm(`[${i}] ${it.t} (${it.y}) — ${it.short}`));
     else if (cmd === 'skills') logTerm(`Python, Java, C, JS/TS, SQL · React, Next.js, Node, Scikit-learn, XGBoost, PyTorch · PostgreSQL, Redis, Supabase`);
-    else if (cmd === 'journey') logTerm(`2024–2028: B.Tech CSE, Amrita Vishwa Vidyapeetham (CGPA 7.7/10) · MSME Top 40`);
+    else if (cmd === 'journey' || cmd === 'profiles') {
+      closeTerminal();
+      openBook('dossier', cmd === 'journey' ? 'Journey' : 'Profiles');
+    }
     else if (cmd === 'certs') logTerm(`Stanford & DeepLearning.AI: Supervised ML, Advanced Learning Algorithms, Unsupervised/RL (2025)`);
     else if (cmd === 'github') logTerm(`https://github.com/vignesh28102006`);
     else if (cmd === 'clear') termLog.replaceChildren();
