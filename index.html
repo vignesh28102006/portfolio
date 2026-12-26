@@ -990,6 +990,12 @@
   .bound .spine-illustration, .bound .cover-illustration { border-radius: 8%; }
   .bound .cv-title-txt { font-size: calc(var(--H) * .062); }
   .bound .cv-title-txt.compact { font-size: calc(var(--H) * .054); }
+  .cursor { visibility: hidden; }
+  .cursor.has-pointer { visibility: visible; }
+  @media (max-width: 600px) {
+    .logo { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    .topbar-right { grid-column: 3; }
+  }
 </style>
 </head>
 <body>
@@ -2481,6 +2487,7 @@
     suppressClick = false;
   });
   addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') cursor.classList.add('has-pointer');
     mx = e.clientX; my = e.clientY;
     if (!drag) return;
     const dx = e.clientX - drag.x;
