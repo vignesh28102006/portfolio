@@ -16,7 +16,7 @@
     --sheet: #1B1715;
     --ink: #EDE6DC;
     --muted: #9B9187;
-    --cobalt: #D2372A;
+    --cobalt: #d7ae6e;
     --rule: rgba(237, 230, 220, .85);
     --page-bg: #EAE0CC;
     --page-ink: #241E1A;
@@ -972,6 +972,24 @@
     .page-left { border-right: 0; border-bottom: 1px solid rgba(36,30,26,.14); }
     .chap-dots { display: none; }
   }
+
+  :root { --paper: #1b1514; --ink: #f5ead9; --muted: #c7b7a6; --cobalt: #d7ae6e; }
+  .bound {
+    background: linear-gradient(95deg, #0003, transparent 12%, #ffffff09 55%, #0002), var(--cloth);
+    border: 1px solid var(--foil);
+    box-shadow: inset 0 0 0 4px var(--cloth), inset 0 0 0 5px var(--foil);
+  }
+  .bound .cover-illustration { inset: 41% 18% 18%; mask-image: none; clip-path: none; }
+  .bound .spine-illustration { inset: 4% 14% auto; height: 14%; mask-image: none; }
+  .bound .sp-plate { border-block: 1px solid var(--foil); mask-image: none; }
+  .bound .cv-title-txt { font-family: Georgia, serif; color: #f5ead9; }
+  .bound .cv-kicker, .bound .sp-author-txt { color: var(--foil); }
+  .pg-index-row[data-book] { padding-block: 4px; }
+  .pg-btn { background-color: #493426; color: #f5ead9; }
+  .tab.is-active, .cursor.open .c-lbl, .pg-btn:hover { color: #241b18; }
+  .bound .spine-illustration, .bound .cover-illustration { border-radius: 8%; }
+  .bound .cv-title-txt { font-size: calc(var(--H) * .062); }
+  .bound .cv-title-txt.compact { font-size: calc(var(--H) * .054); }
 </style>
 </head>
 <body>
@@ -1132,24 +1150,6 @@
   const SHEET = {
     spineIllustrations: ['./spine-illustrations.webp', 1915, 821],
     illustrations: ['./project-illustrations.webp', 1084, 1451],
-    covers: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120421_27dc164d-35e0-470c-9e1f-55d50cd9acbc.png&w=1744&q=85', 1744, 2336],
-    spines: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120426_c4b331d2-1c97-49a0-a80b-b9a4e30d89d1.png&w=2688&q=85', 2688, 1152],
-    fix: ['https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120816_168fa81d-5a1c-4c60-89ef-d7cd8a9ce846.png&w=1520&q=85', 1520, 2688]
-  };
-
-  const CROP = {
-    'spine-key': ['spines', 52, 56, 184, 1008], 'cover-key': ['covers', 40, 64, 368, 668],
-    'spine-bells': ['spines', 260, 56, 188, 1008], 'cover-bells': ['covers', 460, 60, 388, 672],
-    'spine-platform': ['spines', 468, 56, 184, 1008], 'cover-platform': ['covers', 900, 60, 380, 672],
-    'spine-stair': ['fix', 296, 40, 340, 2548], 'cover-stair': ['covers', 1336, 60, 376, 672],
-    'spine-phone': ['spines', 884, 56, 184, 1008], 'cover-phone': ['covers', 40, 812, 372, 672],
-    'spine-train': ['spines', 1096, 56, 184, 1008], 'cover-train': ['covers', 464, 812, 384, 676],
-    'spine-lamp': ['spines', 1316, 56, 188, 1008], 'cover-lamp': ['covers', 900, 812, 380, 676],
-    'spine-coat': ['spines', 1532, 56, 192, 1008], 'cover-coat': ['covers', 1336, 812, 376, 676],
-    'spine-ferry': ['spines', 1756, 56, 196, 1008], 'cover-ferry': ['covers', 40, 1568, 372, 676],
-    'spine-alibi': ['spines', 1980, 56, 200, 1008], 'cover-alibi': ['covers', 464, 1572, 384, 672],
-    'spine-witness': ['spines', 2212, 56, 200, 1008], 'cover-witness': ['covers', 900, 1572, 380, 672],
-    'spine-bakery': ['fix', 884, 40, 340, 2548], 'cover-bakery': ['covers', 1336, 1572, 376, 672]
   };
 
   const ILLUSTRATION_CROP = {
@@ -1184,15 +1184,8 @@
 
   Object.values(SHEET).forEach(([url]) => { const img = new Image(); img.src = url; });
 
-  // 100% text-free worn-paper texture patches verified from covers_sheet.png
-  const PAL = {
-    red:   { fg: '#F1E7D7', patch: ['covers', 505, 2020, 300, 130] },
-    cream: { fg: '#191614', patch: ['covers', 72, 1800, 220, 72] },
-    black: { fg: '#EAE1D3', patch: ['covers', 495, 625, 165, 70] }
-  };
-
-  const ITEMS = [
-    { id: 'key', num: '01', pal: PAL.red, t: 'CardioSense ML', ro: 'PYTHON / SCIKIT-LEARN / XGBOOST', jp: '機械学習', y: '2025', k: 'ai', cat: 'AI & ML',
+  const archive = [
+    { id: 'key', num: '01', t: 'CardioSense ML', ro: 'PYTHON / SCIKIT-LEARN / XGBOOST', jp: '機械学習', y: '2025', k: 'ai', cat: 'AI & ML',
       short: 'End-to-end heart-disease risk classifier on 303 clinical records with stratified CV.',
       objective: 'Build a reproducible, recall-prioritized cardiovascular risk screening pipeline on clinical tabular data.',
       problem: 'Early heart-disease screening requires minimizing false negatives while remaining interpretable for clinicians.',
@@ -1204,7 +1197,7 @@
       future: 'Calibrate probability thresholds on external multi-center cohorts.',
       tags: ['Python', 'Scikit-learn', 'XGBoost', 'Streamlit', 'SQL'],
       url: 'https://github.com/vignesh28102006/Heart-Attack-Prediction' },
-    { id: 'bells', num: '02', pal: PAL.black, t: 'CyberSec SLM', ro: 'MARIANMT / NLP TRANSLATION', jp: '自然言語', y: '2025', k: 'ai', cat: 'AI & ML',
+    { id: 'bells', num: '02', t: 'CyberSec SLM', ro: 'MARIANMT / NLP TRANSLATION', jp: '自然言語', y: '2025', k: 'ai', cat: 'AI & ML',
       short: 'English-to-Telugu cybersecurity glossary translation using lightweight MarianMT.',
       objective: 'Preserve technical cybersecurity terminology when translating English security glossaries into Telugu.',
       problem: 'General-purpose machine translators mistranslate domain-specific security terms into literal everyday words.',
@@ -1216,7 +1209,7 @@
       future: 'Expand glossary coverage to incident-response playbooks and evaluation benchmarks.',
       tags: ['Python', 'MarianMT', 'PyTorch', 'NLP'],
       url: 'https://github.com/vignesh28102006/nlp-cybersecurity-slm-english-telugu' },
-    { id: 'platform', num: '03', pal: PAL.cream, t: 'SciVerify', ro: 'FACT VERIFICATION / RAG', jp: '科学検証', y: '2025', k: 'ai', cat: 'AI & ML',
+    { id: 'platform', num: '03', t: 'SciVerify', ro: 'FACT VERIFICATION / RAG', jp: '科学検証', y: '2025', k: 'ai', cat: 'AI & ML',
       short: 'Scientific claim verification retrieving literature and surfacing confidence verdicts.',
       objective: 'Ground scientific fact-checking in primary literature rather than unverified model recall.',
       problem: 'Evaluating scientific claims manually across papers is slow, while raw LLM answers risk hallucinated citations.',
@@ -1228,7 +1221,7 @@
       future: 'Add multi-document contradiction detection across newer preprints.',
       tags: ['Python', 'RAG', 'Verification'],
       url: 'https://github.com/vignesh28102006/SciVerify' },
-    { id: 'stair', num: '04', pal: PAL.red, t: 'Academic Command', ro: 'NEXT.JS / SUPABASE / GEMINI', jp: '学術管理', y: '2026', k: 'fullstack', cat: 'Full-Stack',
+    { id: 'stair', num: '04', t: 'Academic Command', ro: 'NEXT.JS / SUPABASE / GEMINI', jp: '学術管理', y: '2026', k: 'fullstack', cat: 'Full-Stack',
       short: 'Extracts WhatsApp academic deadlines via Tampermonkey + Gemini into Supabase & Notion.',
       objective: 'Turn noisy WhatsApp Web academic announcements into a reliable, synced deadline tracker.',
       problem: 'Assignments, exam dates, cancellations, and submission links get buried in high-volume student chat groups.',
@@ -1240,19 +1233,7 @@
       future: 'Add calendar ICS export and mobile push notifications.',
       tags: ['Next.js', 'TypeScript', 'Supabase', 'Gemini API', 'Notion API'],
       url: 'https://github.com/vignesh28102006/academic-command-center' },
-    { id: 'phone', num: '05', pal: PAL.black, t: 'DiffLens', ro: 'CODE INTELLIGENCE / FULL-STACK', jp: '差分解析', y: '2026', k: 'fullstack', cat: 'Full-Stack',
-      short: 'Semantic diff inspection surfacing structural changes and architectural risk across commits.',
-      objective: 'Help reviewers understand structural code changes faster than raw line-by-line diffs allow.',
-      problem: 'Large git diffs bury meaningful architectural and control-flow changes inside formatting noise.',
-      limits: 'Standard unified diffs treat every changed line equally without semantic grouping.',
-      solution: 'Diff inspection interface categorizing structural edits and highlighting high-impact changes.',
-      flow: ['Git Diff Input', 'Structural Parser', 'Change Categorizer', 'Review Interface'],
-      decisions: ['Grouped changes by semantic role rather than raw file order', 'Kept the review surface minimal for rapid PR triage'],
-      results: 'Streamlines commit review by surfacing structural context upfront.',
-      future: 'Integrate inline symbol cross-referencing across files.',
-      tags: ['TypeScript', 'React', 'AST Diffing'],
-      url: 'https://github.com/vignesh28102006/difflens' },
-    { id: 'train', num: '06', pal: PAL.cream, t: 'Canteen System', ro: 'WEB APP / ORDER WORKFLOWS', jp: '食堂管理', y: '2025', k: 'fullstack', cat: 'Full-Stack',
+    { id: 'train', num: '06', t: 'Canteen System', ro: 'WEB APP / ORDER WORKFLOWS', jp: '食堂管理', y: '2025', k: 'fullstack', cat: 'Full-Stack',
       short: 'Campus canteen ordering and token queue platform for Amrita Vishwa Vidyapeetham.',
       objective: 'Reduce peak-hour campus canteen bottlenecks with digital ordering and token queues.',
       problem: 'Walk-up ordering during short class breaks creates long queues and order-status confusion.',
@@ -1264,7 +1245,7 @@
       future: 'Add estimated prep-time predictions per counter.',
       tags: ['Full-Stack', 'SQL', 'Web App'],
       url: 'https://github.com/vignesh28102006/amrita-canteen-management-system' },
-    { id: 'lamp', num: '07', pal: PAL.black, t: 'PulseSentry', ro: 'NODE.JS / REACT / POSTGRESQL / REDIS', jp: '生体監視', y: '2026', k: 'systems', cat: 'Systems',
+    { id: 'lamp', num: '07', t: 'PulseSentry', ro: 'NODE.JS / REACT / POSTGRESQL / REDIS', jp: '生体監視', y: '2026', k: 'systems', cat: 'Systems',
       short: 'Real-time home-care telemetry, NEWS2 risk scoring, edge buffering, and offline alerts.',
       objective: 'Deliver resilient patient-vital monitoring and explainable caregiver alerting for hospital-at-home care.',
       problem: 'Home-care telemetry faces intermittent connectivity, noisy vital readings, and opaque alert thresholds.',
@@ -1276,19 +1257,7 @@
       future: 'Support BLE medical sensor hardware bridges.',
       tags: ['Node.js', 'React', 'Python', 'PostgreSQL', 'Redis'],
       url: 'https://github.com/vignesh28102006/pulse-sentry' },
-    { id: 'coat', num: '08', pal: PAL.black, t: 'AegisTrace', ro: 'INTRUSION DETECTION / MITRE ATT&CK', jp: '侵入検知', y: '2026', k: 'systems', cat: 'Systems',
-      short: 'Explainable intrusion detection and automated MITRE ATT&CK log forensics.',
-      objective: 'Correlate multi-source security logs into explainable MITRE ATT&CK incident timelines.',
-      problem: 'Analysts struggle to connect fragmented host, network, and auth logs during active incidents.',
-      limits: 'Isolated signature alerts lack cross-source correlation and attack-stage context.',
-      solution: 'Multi-source log forensics pipeline that correlates anomalies and maps them to MITRE ATT&CK techniques.',
-      flow: ['Multi-Source Logs', 'Anomaly Detector', 'MITRE Correlator', 'Triage Timeline'],
-      decisions: ['Mapped correlated event chains directly to ATT&CK technique IDs for explainability', 'Unified heterogeneous log formats into a normalized event schema'],
-      results: 'Automates multi-source incident correlation and produces explainable triage reports.',
-      future: 'Add streaming ingestion adapters for live Sysmon/Zeek feeds.',
-      tags: ['Python', 'Security', 'MITRE ATT&CK', 'Log Forensics'],
-      url: 'https://github.com/vignesh28102006/aegis-trace' },
-    { id: 'ferry', num: '09', pal: PAL.cream, t: 'Drone Delivery', ro: 'SEGMENT TREE / C & ALGORITHMS', jp: '経路制御', y: '2026', k: 'systems', cat: 'Systems',
+    { id: 'ferry', num: '09', t: 'Drone Delivery', ro: 'SEGMENT TREE / C & ALGORITHMS', jp: '経路制御', y: '2026', k: 'systems', cat: 'Systems',
       short: 'Segment-tree dispatch and route-window optimizer for 23CSE203 DSA.',
       objective: 'Schedule drone delivery slots in logarithmic time across overlapping capacity windows.',
       problem: 'Checking and updating fleet capacity across arbitrary time intervals degrades to O(n) with naive arrays.',
@@ -1300,7 +1269,7 @@
       future: 'Extend with lazy propagation for bulk schedule shifts.',
       tags: ['C', 'Segment Tree', 'Algorithms'],
       url: 'https://github.com/vignesh28102006/DSA-Drone-Delivery-System' },
-    { id: 'alibi', num: '10', pal: PAL.red, t: 'C2PA AI Detector', ro: 'PYTORCH / CRYPTOGRAPHIC PROVENANCE', jp: '真贋判定', y: '2026', k: 'research', cat: 'Research',
+    { id: 'alibi', num: '10', t: 'C2PA AI Detector', ro: 'PYTORCH / CRYPTOGRAPHIC PROVENANCE', jp: '真贋判定', y: '2026', k: 'research', cat: 'Research',
       short: 'Faculty-supervised deepfake detection combining C2PA provenance with CNN/EfficientNet.',
       objective: 'Verify visual media authenticity by uniting cryptographic provenance with deep-learning forensics.',
       problem: 'Generative AI images defeat naive pixel detectors, while metadata alone can be stripped.',
@@ -1312,7 +1281,7 @@
       future: 'Benchmark ensemble robustness against social-media recompression.',
       tags: ['Python', 'PyTorch', 'Computer Vision', 'C2PA'],
       url: 'https://github.com/vignesh28102006/c2pa-ai-detector' },
-    { id: 'witness', num: '11', pal: PAL.black, t: 'Embedded Edge', ro: 'FIRMWARE / EDGE HARDWARE', jp: '組込制御', y: '2026', k: 'research', cat: 'Research',
+    { id: 'witness', num: '11', t: 'Embedded Edge', ro: 'FIRMWARE / EDGE HARDWARE', jp: '組込制御', y: '2026', k: 'research', cat: 'Research',
       short: 'Low-level embedded sensing and control prototype with deterministic edge telemetry.',
       objective: 'Build reliable, low-latency embedded sensing and hardware control loops.',
       problem: 'Resource-constrained microcontrollers require deterministic polling without blocking control.',
@@ -1324,7 +1293,7 @@
       future: 'Add low-power sleep scheduling between sample windows.',
       tags: ['C', 'Embedded', 'Hardware', 'Telemetry'],
       url: 'https://github.com/vignesh28102006/Embedded-systems-project' },
-    { id: 'bakery', num: '12', pal: PAL.red, t: 'Student Healthbot', ro: 'CONVERSATIONAL AI / TRIAGE', jp: '健康支援', y: '2025', k: 'research', cat: 'Research',
+    { id: 'bakery', num: '12', t: 'Student Healthbot', ro: 'CONVERSATIONAL AI / TRIAGE', jp: '健康支援', y: '2025', k: 'research', cat: 'Research',
       short: 'Automated hostel student health assistant for symptom guidance and clinic routing.',
       objective: 'Provide fast first-aid guidance and clinic routing for hostel students.',
       problem: 'Students in campus hostels often lack immediate triage guidance for common symptoms after hours.',
@@ -1337,6 +1306,236 @@
       tags: ['Python', 'Conversational AI', 'Healthcare'],
       url: 'https://github.com/vignesh28102006/Hostel_Student_Healthbot' }
   ];
+
+  const featured = [
+    {
+        "id": "trace",
+        "t": "AegisTrace",
+        "ro": "DEFENSIVE SECURITY",
+        "jp": "侵入検知",
+        "y": "2026",
+        "k": "systems",
+        "cat": "Systems",
+        "short": "Trace a security incident from the first alert to the original log lines.",
+        "objective": "Trace a security incident from the first alert to the original log lines.",
+        "problem": "One incident can leave separate clues in web requests, SSH sessions and audit logs.",
+        "limits": "An IP address in one file may be the only link to an account in another.",
+        "solution": "Normalize events, flag suspicious patterns and join related accounts and addresses with Union-Find.",
+        "flow": [
+            "Raw logs",
+            "Rules",
+            "Union-Find",
+            "Timeline"
+        ],
+        "decisions": [
+            "Keep each raw line alongside its parsed event.",
+            "Map findings to MITRE ATT&CK techniques so analysts can inspect each rule."
+        ],
+        "results": "The bundled demo lets an analyst replay a sequence and export the evidence as Markdown or JSON.",
+        "future": "Explore live ingestion alongside file uploads.",
+        "tags": [
+            "React",
+            "Node.js",
+            "PostgreSQL"
+        ],
+        "url": "https://github.com/vignesh28102006/aegis-trace",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#29403b",
+            "accent": "#92c4b4"
+        }
+    },
+    {
+        "id": "diff",
+        "t": "DiffLens",
+        "ro": "DEVELOPER TOOLING",
+        "jp": "差分解析",
+        "y": "2026",
+        "k": "fullstack",
+        "cat": "Full-Stack",
+        "short": "Find callers and tests affected by a pull request.",
+        "objective": "Find callers and tests affected by a pull request.",
+        "problem": "A small signature change can break code in files untouched by the patch.",
+        "limits": "A line diff alone does not reveal which callers execute in practice.",
+        "solution": "Tree-sitter maps edits to symbols. Runtime traces and Git history add evidence about callers and related changes.",
+        "flow": [
+            "Git diff",
+            "Syntax tree",
+            "Call graph",
+            "Review"
+        ],
+        "decisions": [
+            "Label observed and static edges separately.",
+            "Compute risk before requesting any optional language model explanation."
+        ],
+        "results": "Reviewers get a ranked test list and a map of potentially affected services.",
+        "future": "Compare suggested tests with failures across a longer series of pull requests.",
+        "tags": [
+            "Python",
+            "Tree-sitter",
+            "Git"
+        ],
+        "url": "https://github.com/vignesh28102006/difflens",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#423343",
+            "accent": "#c5b1d9"
+        }
+    },
+    {
+        "id": "relay",
+        "t": "EventRelay",
+        "ro": "DISTRIBUTED SYSTEMS",
+        "jp": "配信制御",
+        "y": "2026",
+        "k": "systems",
+        "cat": "Systems",
+        "short": "Retry webhook deliveries after a crash while preserving the original delivery ID.",
+        "objective": "Retry webhook deliveries after a crash while preserving the original delivery ID.",
+        "problem": "A subscriber can record an invoice update just before the worker loses its connection.",
+        "limits": "The worker cannot tell whether a missing response means the subscriber committed the update.",
+        "solution": "Reuse the delivery ID on retries. The demo subscriber checks it before applying the same update again.",
+        "flow": [
+            "Publisher",
+            "Kafka",
+            "Worker",
+            "Subscriber"
+        ],
+        "decisions": [
+            "Preserve the delivery history across manual replays.",
+            "Track attempts and unique receipts separately in Grafana."
+        ],
+        "results": "The recovery experiment shows repeated requests with one recorded business effect.",
+        "future": "Measure recovery time under longer subscriber outages.",
+        "tags": [
+            "Java",
+            "Kafka",
+            "PostgreSQL",
+            "Redis"
+        ],
+        "url": "https://github.com/vignesh28102006/EventRelay",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#52342d",
+            "accent": "#ecaa93"
+        }
+    },
+    {
+        "id": "flight",
+        "t": "FlightLens",
+        "ro": "DATA EXPLORATION",
+        "jp": "航空分析",
+        "y": "2026",
+        "k": "fullstack",
+        "cat": "Full-Stack",
+        "short": "Explore 1,658,259 US flight records from January through March 2024.",
+        "objective": "Explore 1,658,259 US flight records from January through March 2024.",
+        "problem": "Airline rankings can change with the denominator, date range and minimum group size.",
+        "limits": "A chart alone hides how a question became a calculation.",
+        "solution": "Guided questions, a query language and optional local AI feed a validated query into PostgreSQL.",
+        "flow": [
+            "Question",
+            "Validation",
+            "PostgreSQL",
+            "Chart"
+        ],
+        "decisions": [
+            "Keep the generated query and metric definition visible.",
+            "Send the question to the local model and run the calculation in the database."
+        ],
+        "results": "The dashboard shows group counts and execution time. Each chart can be exported as CSV.",
+        "future": "Extend comparisons to additional quarters.",
+        "tags": [
+            "Spring Boot",
+            "PostgreSQL",
+            "React"
+        ],
+        "url": "https://github.com/vignesh28102006/FlightLens",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#2b3d4b",
+            "accent": "#a6c8de"
+        }
+    },
+    {
+        "id": "ledger",
+        "t": "MeterPay",
+        "ro": "BILLING SYSTEMS",
+        "jp": "従量課金",
+        "y": "2026",
+        "k": "fullstack",
+        "cat": "Full-Stack",
+        "short": "Turn metered API requests into invoices and trace simulated payments through a journal.",
+        "objective": "Turn metered API requests into invoices and trace simulated payments through a journal.",
+        "problem": "Usage, plan changes and payments can arrive close to a billing boundary.",
+        "limits": "Concurrent updates can put the invoice and account balance out of sync.",
+        "solution": "Serialize cycle changes per tenant and record paired debit and credit entries in PostgreSQL.",
+        "flow": [
+            "API usage",
+            "Billing cycle",
+            "Invoice",
+            "Journal"
+        ],
+        "decisions": [
+            "Prorate the base fee and included units by time on each plan.",
+            "Keep a declined invoice open for another payment attempt."
+        ],
+        "results": "In the sample account, 12,000 requests produce a $49 invoice. The demo follows it through a decline and settlement.",
+        "future": "Explore partial payments and credit adjustments.",
+        "tags": [
+            "Spring Boot",
+            "PostgreSQL",
+            "React"
+        ],
+        "url": "https://github.com/vignesh28102006/MeterPay",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#4b442d",
+            "accent": "#d5cb94"
+        }
+    },
+    {
+        "id": "orbit",
+        "t": "Orbit Convert",
+        "ro": "DESKTOP UTILITY",
+        "jp": "文書変換",
+        "y": "2026",
+        "k": "systems",
+        "cat": "Systems",
+        "short": "Convert, compress and merge documents locally on Windows, macOS and Linux.",
+        "objective": "Convert, compress and merge documents locally on Windows, macOS and Linux.",
+        "problem": "An upload limit can turn a routine submission into several rounds of file conversion.",
+        "limits": "Uploading documents to an external converter adds a dependency and sends the file off the device.",
+        "solution": "Run the conversion locally and save a new copy beside the original document.",
+        "flow": [
+            "Select files",
+            "Choose task",
+            "Convert",
+            "Save copy"
+        ],
+        "decisions": [
+            "Ship platform-specific packages so users can start without installing Python.",
+            "Keep the original file available for another attempt."
+        ],
+        "results": "GitHub Releases provides builds for Windows, Intel and Apple silicon Macs, and Linux desktops.",
+        "future": "Expand platform testing and compare output quality across file types.",
+        "tags": [
+            "Python",
+            "Windows",
+            "macOS",
+            "Linux"
+        ],
+        "url": "https://github.com/vignesh28102006/OrbitConvert",
+        "pal": {
+            "fg": "#f5ead9",
+            "skin": "#56402a",
+            "accent": "#e8bc6b"
+        }
+    }
+];
+  const ITEMS = [...featured, ...archive].map((item, index) => ({
+    ...item, pal: item.pal || featured[index % featured.length].pal, num: String(index + 1).padStart(2, "0")
+  }));
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stage = document.querySelector('.stage');
@@ -1369,7 +1568,7 @@
   const STRIPS = 14;
 
   let H = 300, ws = 57, d = 168, gap = 9, W = innerWidth, VH = innerHeight;
-  let s = 6 + N, T = s, hover = -1, active = -1;
+  let s = 2 + N, T = s, hover = -1, active = -1;
   let mx = W / 2, my = VH / 2, cx = mx, cy = my;
   let tiltX = 0, tiltY = 0, onCover = false, isOpen = false;
   let drag = null, wheelTimer = 0, suppressClick = false;
@@ -1377,13 +1576,21 @@
   let bookMode = 'project'; // 'project' | 'dossier'
   let currentSpreads = [], currentBookTitle = '';
 
-  function applyRawCrop(el, [sheetId, x, y, w, h]) {
+  function applyRawCrop(el, crop) {
+    const [sheetId, x, y, w, h] = crop;
     const [url, SW, SH] = SHEET[sheetId];
     el.style.backgroundImage = `url(${url})`;
     el.style.backgroundSize = `${(SW / w) * 100}% ${(SH / h) * 100}%`;
     el.style.backgroundPosition = `${(x / (SW - w)) * 100}% ${(y / (SH - h)) * 100}%`;
   }
-  function applyCrop(el, key) { applyRawCrop(el, CROP[key]); }
+  function applyCrop(el, key) {
+    const project = ITEMS.find(item => key.endsWith('-' + item.id));
+    el.classList.toggle('bound', Boolean(project));
+    if (!project) return;
+    el.style.backgroundImage = '';
+    el.style.setProperty('--cloth', project.pal.skin);
+    el.style.setProperty('--foil', project.pal.accent);
+  }
 
   function setCoverIllustration(cover, projectId) {
     let layer = cover.querySelector('.cover-illustration');
@@ -1397,7 +1604,11 @@
       layer.setAttribute('aria-hidden', 'true');
       cover.prepend(layer);
     }
-    applyRawCrop(layer, ILLUSTRATION_CROP[projectId]);
+    if (ILLUSTRATION_CROP[projectId]) {
+      applyRawCrop(layer, ILLUSTRATION_CROP[projectId]);
+    } else {
+      layer.style.background = `url(./${projectId}.png) center / contain no-repeat`;
+    }
   }
 
   const tapes = [];
@@ -1412,15 +1623,15 @@
     sp.className = 'face sp';
     applyCrop(sp, `spine-${item.id}`);
     sp.innerHTML = `<div class="spine-illustration" aria-hidden="true"></div><div class="sp-plate"><span class="sp-title-txt">${item.t}</span><span class="sp-author-txt">VIGNESH</span></div>`;
-    applyRawCrop(sp.querySelector('.spine-illustration'), SPINE_ILLUSTRATION_CROP[item.id]);
-    applyRawCrop(sp.querySelector('.sp-plate'), item.pal.patch);
+    const emblem = sp.querySelector('.spine-illustration');
+    if (!SPINE_ILLUSTRATION_CROP[item.id]) emblem.style.background = `url(./${item.id}.png) center / contain no-repeat`;
+    else applyRawCrop(emblem, SPINE_ILLUSTRATION_CROP[item.id]);
 
     const cv = document.createElement('div');
     cv.className = 'face cv';
     applyCrop(cv, `cover-${item.id}`);
     const compact = item.t.length > 14 ? ' compact' : '';
     cv.innerHTML = `<div class="cv-plate"><span class="cv-kicker">A VASALA VIGNESH PROJECT</span><span class="cv-title-txt${compact}">${item.t}</span></div>`;
-    applyRawCrop(cv.querySelector('.cv-plate'), item.pal.patch);
     setCoverIllustration(cv, item.id);
 
     el.append(sp, cv);
@@ -1516,7 +1727,7 @@
   function archSVG(flow) {
     const boxes = flow.map((label, i) => {
       const x = 10 + i * 112;
-      const arrow = i < flow.length - 1 ? `<path d="M${x + 100} 36 H${x + 110}" stroke="#D2372A" stroke-width="1.5" marker-end="url(#arr)"/>` : '';
+      const arrow = i < flow.length - 1 ? `<path d="M${x + 100} 36 H${x + 110}" stroke="#86562e" stroke-width="1.5" marker-end="url(#arr)"/>` : '';
       return `
         <rect x="${x}" y="14" width="98" height="44" rx="2" fill="none" stroke="#241E1A" stroke-width="1.2"/>
         <text x="${x + 49}" y="39" text-anchor="middle" fill="#241E1A" font-family="'Inter Tight',sans-serif" font-size="8.5" font-weight="600">${label}</text>
@@ -1524,12 +1735,12 @@
       `;
     }).join('');
     return `<svg viewBox="0 0 460 72" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#D2372A"/></marker></defs>
+      <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#86562e"/></marker></defs>
       ${boxes}
     </svg>`;
   }
 
-  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'];
   function getProjectSpreads(item) {
     const vol = ROMAN[Number(item.num) - 1] || item.num;
     return [
@@ -1645,6 +1856,17 @@
     ];
   }
 
+  function projectBrief(...indices) {
+    return indices.map(index => {
+      const project = ITEMS[index];
+      return `<div class="pg-head"><span>${project.ro}</span><span>${project.num}</span></div>
+        <h2 class="pg-h2">${project.t}</h2>
+        <p class="pg-p">${project.short}</p>
+        ${indices.length === 1 ? '<p class="pg-p">' + project.solution + '</p>' : ''}
+        <button class="pg-btn" data-book="${index}">READ CASE STUDY &rarr;</button><br><br>`;
+    }).join('');
+  }
+
   function getDossierSpreads() {
     return [
       {
@@ -1662,8 +1884,8 @@
           <span class="pg-h3">SECTIONS</span>
           <button class="pg-index-row" data-jump="1"><span>01 · Education &amp; Skills</span><span>p. 3–4</span></button>
           <button class="pg-index-row" data-jump="2"><span>02 · Major Projects Index</span><span>p. 5–6</span></button>
-          <button class="pg-index-row" data-jump="3"><span>03 · Academic Command &amp; PulseSentry</span><span>p. 7–8</span></button>
-          <button class="pg-index-row" data-jump="4"><span>04 · CardioSense &amp; C2PA Deepfake</span><span>p. 9–10</span></button>
+          <button class="pg-index-row" data-jump="3"><span>03 · AegisTrace &amp; DiffLens</span><span>p. 7–8</span></button>
+          <button class="pg-index-row" data-jump="4"><span>04 · Systems &amp; applications</span><span>p. 9–10</span></button>
           <button class="pg-index-row" data-jump="5"><span>05 · Achievements &amp; Certifications</span><span>p. 11–12</span></button>
           <button class="pg-index-row" data-jump="6"><span>06 · My Journey</span><span>p. 13–14</span></button>
           <button class="pg-index-row" data-jump="7"><span>07 · Profiles &amp; Contact</span><span>p. 15–16</span></button>
@@ -1697,60 +1919,29 @@
         left: `
           <div class="pg-head"><span>CHAPTER II</span><span>VOLUMES I – VI</span></div>
           <div class="pg-ornament">&#167; II</div>
-          <h2 class="pg-h2">Selected Works</h2>
+          <h2 class="pg-h2">GitHub Pins</h2>
           <p class="pg-p">Select any volume below to open its full engineering case study.</p>
           <div style="display:flex;flex-direction:column;gap:2px">
             ${ITEMS.slice(0, 6).map((it, idx) => `<button class="pg-index-row" data-book="${idx}">${it.num} · ${it.t} <span>${it.cat}</span></button>`).join('')}
           </div>
         `,
         right: `
-          <div class="pg-head"><span>ALL VOLUMES</span><span>VII – XII</span></div>
-          <span class="pg-h3">SYSTEMS &amp; RESEARCH</span>
+          <div class="pg-head"><span>ALL VOLUMES</span><span>VII – XVI</span></div>
+          <span class="pg-h3">MORE PROJECTS</span>
           <div style="display:flex;flex-direction:column;gap:2px">
-            ${ITEMS.slice(6, 12).map((it, idx) => `<button class="pg-index-row" data-book="${idx + 6}">${it.num} · ${it.t} <span>${it.cat}</span></button>`).join('')}
+            ${ITEMS.slice(6).map((it, idx) => `<button class="pg-index-row" data-book="${idx + 6}">${it.num} · ${it.t} <span>${it.cat}</span></button>`).join('')}
           </div>
         `
       },
       {
-        label: 'Flagships I',
-        left: `
-          <div class="pg-head"><span>PROJECT BRIEF</span><span>FULL-STACK</span></div>
-          <h2 class="pg-h2">Academic Command Center</h2>
-          <ul class="pg-list">
-            <li>Tampermonkey collector with strict group filtering, scan cursors &amp; pre-AI relevance check.</li>
-            <li>Gemini structured extraction, Supabase source of truth &amp; Notion synchronization.</li>
-            <li>Reminder workflows &amp; daily briefings for cancellations and updated links.</li>
-          </ul>
-        `,
-        right: `
-          <div class="pg-head"><span>PROJECT BRIEF</span><span>SYSTEMS</span></div>
-          <h2 class="pg-h2">PulseSentry</h2>
-          <ul class="pg-list">
-            <li>Simulated patient vitals &amp; medical-equipment telemetry with caregiver alerts.</li>
-            <li>Explainable NEWS2-inspired risk scoring + negation-aware caregiver note parsing.</li>
-            <li>Edge ingestion with local buffering, retry/backoff, idempotent sync &amp; offline buzzer alerts.</li>
-          </ul>
-        `
+        label: 'GitHub Pins I',
+        left: projectBrief(0),
+        right: projectBrief(1)
       },
       {
-        label: 'Flagships II',
-        left: `
-          <div class="pg-head"><span>PROJECT BRIEF</span><span>APPLIED ML</span></div>
-          <h2 class="pg-h2">CardioSense</h2>
-          <ul class="pg-list">
-            <li>UCI Cleveland Heart Disease dataset (303 records; 13 clinical features).</li>
-            <li>Evaluated Logistic Regression, Random Forest &amp; XGBoost via stratified CV, prioritizing recall.</li>
-            <li>Persisted model artifacts, evaluation charts &amp; interactive Streamlit UI.</li>
-          </ul>
-        `,
-        right: `
-          <div class="pg-head"><span>PROJECT BRIEF</span><span>RESEARCH</span></div>
-          <h2 class="pg-h2">C2PA AI Deepfake Detection</h2>
-          <ul class="pg-list">
-            <li>Faculty-supervised research exploring media authenticity via cryptographic provenance.</li>
-            <li>Combines C2PA provenance verification with an ensemble of CNN, EfficientNet &amp; frequency-domain models.</li>
-          </ul>
-        `
+        label: 'GitHub Pins II',
+        left: projectBrief(2, 3),
+        right: projectBrief(4, 5)
       },
       {
         label: 'Certs & Awards',
@@ -2059,8 +2250,7 @@
     setCoverIllustration(coverOuter, mode === 'project' ? item.id : null);
     if (mode === 'dossier') {
       applyCrop(coverOuter, 'cover-lamp');
-      applyRawCrop(bookCvPlate, PAL.black.patch);
-      bookCvPlate.style.setProperty('--book-fg', PAL.black.fg);
+      bookCvPlate.style.setProperty('--book-fg', '#f5ead9');
       bookCvKicker.textContent = 'ENGINEER PORTFOLIO DOSSIER';
       bookCvTitle.textContent = 'VASALA VIGNESH';
       bookCvTitle.classList.remove('compact');
@@ -2069,7 +2259,6 @@
       switchModeBtn.textContent = 'OPEN CURRENT PROJECT';
     } else {
       applyCrop(coverOuter, `cover-${item.id}`);
-      applyRawCrop(bookCvPlate, item.pal.patch);
       bookCvPlate.style.setProperty('--book-fg', item.pal.fg);
       bookCvKicker.textContent = 'A VASALA VIGNESH PROJECT';
       bookCvTitle.textContent = item.t;
